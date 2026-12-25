@@ -4,7 +4,7 @@ import math
 import pandas as pd
 from collections import Counter
 
-# Features utilisées pendant l'entraînement
+# Les 26 features utilisées pendant l'entraînement
 FEATURE_COLUMNS = [
     'query_length',
     'word_count',
@@ -38,16 +38,10 @@ def extract_features(query):
 
     query = str(query)
 
-    # Extraction des mots
     words = re.findall(r'\b\w+\b', query)
-
-    # Extraction des caractères spéciaux
     special_chars = re.findall(r'[^a-zA-Z0-9\s]', query)
-
-    # Extraction des chiffres
     digits = re.findall(r'\d', query)
 
-    # Mots-clés SQL
     keywords = [
         'select', 'union', 'insert', 'update',
         'delete', 'where', 'and', 'or', 'sleep'
@@ -60,7 +54,7 @@ def extract_features(query):
         for keyword in keywords
     )
 
-    # Entropie de Shannon des caractères
+    # Entropie de Shannon
     counts = Counter(query)
     entropy = 0
 
@@ -69,14 +63,10 @@ def extract_features(query):
             probability = count / len(query)
             entropy -= probability * math.log2(probability)
 
-    # Calcul des features
     features = {
         'query_length': len(query),
-
         'word_count': len(words),
-
         'special_char_count': len(special_chars),
-
         'digit_count': len(digits),
 
         'contains_select': int(bool(re.search(r'\bselect\b', query_lower))),
@@ -97,17 +87,13 @@ def extract_features(query):
         ),
 
         'contains_semicolon': int(';' in query),
-
         'contains_single_quote': int("'" in query),
-
         'contains_double_quote': int('"' in query),
-
         'contains_equals': int('=' in query),
 
         'contains_sleep': int(bool(re.search(r'\bsleep\b', query_lower))),
 
         'max_word_length': max(map(len, words)) if words else 0,
-
         'min_word_length': min(map(len, words)) if words else 0,
 
         'uppercase_count': sum(1 for c in query if c.isupper()),
@@ -119,4 +105,7 @@ def extract_features(query):
         'Query_Digit_Ratio': len(digits) / len(query) if query else 0
     }
 
-    return pd.DataFrame([features], columns=FEATURE_COLUMNS)
+    return pd.DataFrame(
+        [[features[col] for col in FEATURE_COLUMNS]],
+        columns=FEATURE_COLUMNS
+    )

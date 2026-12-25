@@ -1,16 +1,18 @@
+
 import joblib
 from preprocessing import extract_features
 
-# Chargement du modèle entraîné
-model = joblib.load("best_model.pkl")
+# Charger le modèle entraîné
+model = joblib.load("models/best_model.pkl")
 
 def predict(query):
-
-    # 1. Prétraitement de la requête
+    # Extraire les 26 caractéristiques de la requête
     features = extract_features(query)
 
-    # 2. Prédiction
-    prediction = model.predict(features)
+    # Effectuer la prédiction
+    prediction = model.predict(features)[0]
 
-    # 3. Retourner le résultat
-    return prediction[0]
+    # Convertir le résultat en label
+    label = "Malicious" if prediction == 1 else "Normal"
+
+    return label
